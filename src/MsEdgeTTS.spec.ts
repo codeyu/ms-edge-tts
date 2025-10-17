@@ -1,25 +1,26 @@
 import "jest"
 import {MsEdgeTTS} from "./MsEdgeTTS"
 import {OUTPUT_EXTENSIONS, OUTPUT_FORMAT} from "./Output"
-import {mkdirSync, readFileSync} from "fs"
-import {existsSync, unlinkSync} from "node:fs"
-import {tmpdir} from "os"
+import {readFileSync} from "fs"
+import {existsSync} from "node:fs"
 import {join} from "path"
+import {TestUtils} from "./TestUtils"
 
 describe("MsEdgeTTS", () => {
     let tts: MsEdgeTTS
     let tmpPath: string
 
     beforeAll(() => {
-        tmpPath = join(tmpdir(), "msetts-test")
-        mkdirSync(tmpPath)
-        console.log(tmpPath)
+        tmpPath = TestUtils.createTempDir()
+        console.log("Test directory:", tmpPath)
     })
 
-    afterAll(() => {
-        if (existsSync(tmpPath)) {
-            unlinkSync(tmpPath)
+    afterAll(async () => {
+        if (tts) {
+            tts.close()
+            await TestUtils.wait(500)
         }
+        TestUtils.cleanup()
     })
 
     beforeEach(async () => {
@@ -102,16 +103,13 @@ describe("MsEdgeTTS", () => {
         expect(readFileSync(audioFilePath).length).toBeGreaterThan(0)
     })
 
-    afterEach(() => {
-        tts.close()
-        expect(Object.keys(tts["_streams"]).length).toBe(0)
-    })
-
-    afterAll(() => {
-        tts.close()
-        // if (existsSync(tmpPath)) {
-        //     unlinkSync(tmpPath)
-        // }
+    afterEach(async () => {
+        if (tts) {
+            tts.close()
+            // 等待一小段时间确保所有异步操作完成
+            await TestUtils.wait(100)
+            expect(Object.keys(tts["_streams"]).length).toBe(0)
+        }
     })
 
 })

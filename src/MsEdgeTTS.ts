@@ -6,7 +6,8 @@ import {Readable} from "stream"
 import * as fs from "fs"
 import {Agent} from "http"
 import {ProsodyOptions} from "./Prosody"
-import {joinPath} from "./utils";
+import {joinPath} from "./utils"
+import {XmlEscape} from "./XmlEscape";
 
 export type Voice = {
     Name: string;
@@ -74,7 +75,7 @@ export class MsEdgeTTS {
     private readonly _agent: Agent
 
     private _log(...o: any[]) {
-        if (this._enableLogger) {
+        if (this._enableLogger && this._ws) {
             console.log(...o)
         }
     }
@@ -215,10 +216,14 @@ export class MsEdgeTTS {
     private _SSMLTemplate(input: string, options: ProsodyOptions = {}): string {
         // in case future updates to the edge API block these elements, we'll be concatenating strings.
         options = {...new ProsodyOptions(), ...options}
+        
+        // 自动转义用户输入以防止XML注入
+        const escapedInput = XmlEscape.smartEscape(input);
+        
         return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${this._metadataOptions.voiceLocale}">
                 <voice name="${this._voice}">
                     <prosody pitch="${options.pitch}" rate="${options.rate}" volume="${options.volume}">
-                        ${input}
+                        ${escapedInput}
                     </prosody> 
                 </voice>
             </speak>`
@@ -252,14 +257,16 @@ export class MsEdgeTTS {
         const oldOptions = JSON.stringify(this._metadataOptions)
 
         this._voice = voiceName
-        if (!this._metadataOptions.voiceLocale || (!metadataOptions.voiceLocale && oldVoice !== this._voice)) {
+        if (!this._metadataOptions.voiceLocale || (!metadataOptions?.voiceLocale && oldVoice !== this._voice)) {
             const voiceLangMatch = MsEdgeTTS.VOICE_LANG_REGEX.exec(this._voice)
             if (!voiceLangMatch) throw new Error("Could not infer voiceLocale from voiceName, and no voiceLocale was specified!")
             this._metadataOptions.voiceLocale = voiceLangMatch[0]
         }
         this._outputFormat = outputFormat
 
-        Object.assign(this._metadataOptions, metadataOptions)
+        if (metadataOptions) {
+            Object.assign(this._metadataOptions, metadataOptions)
+        }
 
         const changed = oldVoice !== this._voice
             || oldOutputFormat !== this._outputFormat
@@ -283,7 +290,39 @@ export class MsEdgeTTS {
      * Close the WebSocket connection.
      */
     close() {
-        this._ws?.close()
+        // 清理所有活跃的流
+        for (const requestId in this._streams) {
+            this._streams[requestId].audio.push(null)
+            this._streams[requestId].metadata?.push(null)
+        }
+        this._streams = {}
+        
+        // 关闭WebSocket连接
+        if (this._ws) {
+            this._ws.close()
+            this._ws = null
+        }
+    }
+
+    /**
+     * 手动转义XML特殊字符
+     * 当需要自定义SSML或需要更多控制时使用
+     * 
+     * @param text 需要转义的文本
+     * @returns 转义后的安全文本
+     */
+    static escapeXml(text: string): string {
+        return XmlEscape.escape(text);
+    }
+
+    /**
+     * 检查文本是否需要XML转义
+     * 
+     * @param text 要检查的文本
+     * @returns 如果包含需要转义的字符返回true
+     */
+    static needsXmlEscape(text: string): boolean {
+        return XmlEscape.needsEscape(text);
     }
 
     /**

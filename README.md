@@ -1,9 +1,9 @@
-# MsEdgeTTS
-[![npm version](https://badge.fury.io/js/msedge-tts.svg)](https://badge.fury.io/js/msedge-tts)
+# ms-edge-tts fork from [MsEdgeTTS](https://github.com/Migushthe2nd/MsEdgeTTS)
+[![npm version](https://badge.fury.io/js/ms-edge-tts.svg)](https://badge.fury.io/js/ms-edge-tts)
 
 A simple Azure Speech Service module that uses the Microsoft Edge Read Aloud API.
 
-~~Full support for SSML~~ Only supports `speak`, `voice`, and `prosody` element types. The following is the default SSML object:
+Only supports `speak`, `voice`, and `prosody` element types. The following is the default SSML object:
 
 ```xml
 <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts"
@@ -28,7 +28,7 @@ Use a library like [xml-escape](https://www.npmjs.com/package/xml-escape).
 ### Write to stream
 
 ```js
-import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
+import {MsEdgeTTS, OUTPUT_FORMAT} from "ms-edge-tts";
 
 const tts = new MsEdgeTTS();
 await tts.setMetadata("en-IE-ConnorNeural", OUTPUT_FORMAT.WEBM_24KHZ_16BIT_MONO_OPUS);
@@ -47,7 +47,7 @@ audioStream.on("close", () => {
 ### Write to file
 
 ```js
-import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
+import {MsEdgeTTS, OUTPUT_FORMAT} from "ms-edge-tts";
 
 (async () => {
     const tts = new MsEdgeTTS();
@@ -58,7 +58,7 @@ import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
 
 ### Change voice rate, pitch and volume
 ```js
-import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
+import {MsEdgeTTS, OUTPUT_FORMAT} from "ms-edge-tts";
 
 (async () => {
     const tts = new MsEdgeTTS();
@@ -71,7 +71,7 @@ import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
 Use a custom http.Agent implementation like [https-proxy-agent](https://github.com/TooTallNate/proxy-agents) or [socks-proxy-agent](https://github.com/TooTallNate/proxy-agents/tree/main/packages/socks-proxy-agent).
 
 ```js
-import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
+import {MsEdgeTTS, OUTPUT_FORMAT} from "ms-edge-tts";
 import {SocksProxyAgent} from 'socks-proxy-agent';
 
 (async () => {
@@ -85,7 +85,7 @@ import {SocksProxyAgent} from 'socks-proxy-agent';
 ### Get sentence and word boundaries
 
 ```js
-import {MsEdgeTTS, OUTPUT_FORMAT} from "msedge-tts";
+import {MsEdgeTTS, OUTPUT_FORMAT} from "ms-edge-tts";
 
 (async () => {
     const tts = new MsEdgeTTS();

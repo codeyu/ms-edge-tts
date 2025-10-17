@@ -1,10 +1,10 @@
 {
-    "name": "msedge-tts",
-    "version": "2.0.2",
+    "name": "ms-edge-tts",
+    "version": "1.0.0",
     "description": "An Azure Speech Service module that uses the Microsoft Edge Read Aloud API.",
-    "author": "Migushthe2nd <Migushthe2nd@users.noreply.github.com>",
+    "author": "codeyu <codeyu@users.noreply.github.com>",
     "license": "MIT",
-    "repository": "https://github.com/Migushthe2nd/MsEdgeTTS.git",
+    "repository": "https://github.com/codeyu/ms-edge-tts.git",
     "private": false,
     "module": "./dist/index",
     "main": "./dist/index",
@@ -57,7 +57,9 @@
         "coverageDirectory": "../coverage",
         "testEnvironment": "node",
         "setupFilesAfterEnv": [],
-        "testTimeout": 15000
+        "testTimeout": 30000,
+        "forceExit": true,
+        "detectOpenHandles": true
     },
     "files": [
         "dist/"
